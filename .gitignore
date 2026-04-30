@@ -1,0 +1,27 @@
+# Environment variables (NEVER commit)
+.env
+
+# Workspace outputs (runtime generated)
+_workspace/
+VideoAutoMaker/
+
+# Media files (large binary)
+*.wav
+*.mp3
+*.mp4
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.gif
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db

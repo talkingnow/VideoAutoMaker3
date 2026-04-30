@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoAutoMaker v3 — 사용 설명서</title>
+  <style>
+    /* ===== 기본 리셋 & 변수 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --header: #0f3460;
+      --accent: #e94560;
+      --accent2: #16213e;
+      --sidebar-bg: #f5f5f7;
+      --border: #e0e0e8;
+      --code-bg: #f0f0f5;
+      --gate-bg: #fff0f3;
+      --gate-border: #e94560;
+      --phase-bg: #eef4ff;
+      --phase-border: #0f3460;
+      --note-bg: #fffbe6;
+      --note-border: #f5b800;
+      --sidebar-width: 260px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+      --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ===== 레이아웃 ===== */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* 사이드바 */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      padding: 0;
+      z-index: 100;
+    }
+    .sidebar-logo {
+      background: var(--header);
+      color: #fff;
+      padding: 20px 18px;
+    }
+    .sidebar-logo h1 { font-size: 14px; font-weight: 700; letter-spacing: -0.3px; }
+    .sidebar-logo .version { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+    .sidebar nav { padding: 12px 0; }
+    .sidebar nav a {
+      display: block;
+      padding: 8px 18px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .sidebar nav a:hover { background: #eaeaf0; border-left-color: var(--accent); color: var(--accent); }
+    .sidebar nav .nav-section {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #888;
+      padding: 14px 18px 4px;
+    }
+
+    /* 메인 컨텐츠 */
+    .main {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 0;
+    }
+
+    /* ===== 히어로 ===== */
+    .hero {
+      background: linear-gradient(135deg, var(--header) 0%, #1a1a5e 60%, #0f3460 100%);
+      color: #fff;
+      padding: 60px 56px 50px;
+    }
+    .hero h1 { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+    .hero h1 span { color: #e94560; }
+    .hero .subtitle { font-size: 16px; opacity: 0.85; margin-top: 10px; max-width: 640px; }
+    .hero .badges { margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    /* ===== 섹션 공통 ===== */
+    section { padding: 52px 56px; border-bottom: 1px solid var(--border); }
+    section:last-child { border-bottom: none; }
+    h2 { font-size: 24px; font-weight: 700; color: var(--header); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+    h3 { font-size: 17px; font-weight: 700; color: var(--accent2); margin: 28px 0 12px; }
+    h4 { font-size: 14px; font-weight: 700; color: var(--header); margin: 18px 0 8px; }
+    p { margin-bottom: 14px; }
+    ul, ol { padding-left: 22px; margin-bottom: 14px; }
+    li { margin-bottom: 5px; }
+    strong { color: var(--header); }
+
+    /* ===== 코드 ===== */
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      margin: 14px 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    pre code { background: none; padding: 0; color: var(--text); font-size: inherit; }
+
+    /* ===== 테이블 ===== */
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { background: var(--header); color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+    td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:nth-child(even) td { background: #fafafa; }
+    tr:hover td { background: #f0f4ff; }
+
+    /* ===== GATE 박스 ===== */
+    .gate {
+      background: var(--gate-bg);
+      border: 1.5px solid var(--gate-border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+    .gate .gate-title {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gate .gate-title::before { content: ""; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; display: inline-block; }
+
+    /* ===== Phase 박스 ===== */
+    .phase-box {
+      background: var(--phase-bg);
+      border-left: 4px solid var(--phase-border);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+    }
+    .phase-box .phase-label { font-size: 11px; font-weight: 700; color: var(--header); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .phase-box .phase-title { font-size: 15px; font-weight: 700; color: var(--accent2); }
+    .phase-box .phase-desc { font-size: 13px; color: #555; margin-top: 4px; }
+
+    /* ===== 노트 박스 ===== */
+    .note {
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 13.5px;
+    }
+    .note strong { color: #8a6000; }
+
+    /* ===== 파이프라인 다이어그램 ===== */
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 24px 0;
+      max-width: 720px;
+    }
+    .pipeline-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+    }
+    .pipeline-phase {
+      flex: 1;
+      background: var(--phase-bg);
+      border: 1.5px solid var(--phase-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      position: relative;
+    }
+    .pipeline-phase .ph-label { font-size: 10px; font-weight: 700; color: var(--header); text-transform: uppercase; letter-spacing: 0.5px; }
+    .pipeline-phase .ph-title { font-size: 14px; font-weight: 700; color: var(--accent2); margin-top: 2px; }
+    .pipeline-phase .ph-desc { font-size: 12px; color: #666; margin-top: 4px; line-height: 1.5; }
+    .pipeline-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      color: var(--header);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .pipeline-gate {
+      background: var(--gate-bg);
+      border: 1.5px solid var(--gate-border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin: 6px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pipeline-gate .gate-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+    .pipeline-gate .gate-text { font-size: 13px; font-weight: 600; color: var(--accent); }
+    .pipeline-gate .gate-sub { font-size: 12px; color: #777; margin-left: auto; }
+    .pipeline-connector {
+      display: flex;
+      justify-content: center;
+      padding: 2px 0;
+      color: #aaa;
+      font-size: 18px;
+    }
+
+    /* ===== 옵션 카드 ===== */
+    .option-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .option-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .option-card.recommended { border-color: var(--header); background: var(--phase-bg); }
+    .option-card .oc-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #888; margin-bottom: 6px; }
+    .option-card.recommended .oc-label { color: var(--header); }
+    .option-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--accent2); }
+    .option-card p { font-size: 13px; color: #555; margin: 0; }
+    .rec-badge { display: inline-block; background: var(--header); color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+
+    /* ===== FAQ ===== */
+    .faq-item { border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; overflow: hidden; }
+    .faq-q { padding: 14px 18px; font-weight: 600; font-size: 14px; background: var(--sidebar-bg); color: var(--accent2); cursor: pointer; }
+    .faq-a { padding: 14px 18px; font-size: 13.5px; color: #444; border-top: 1px solid var(--border); }
+
+    /* ===== 모바일 ===== */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      section { padding: 32px 20px; }
+      .hero { padding: 36px 20px 28px; }
+      .hero h1 { font-size: 22px; }
+      .option-cards { grid-template-columns: 1fr; }
+      .pipeline-row { flex-direction: column; }
+      .pipeline-arrow { transform: rotate(90deg); padding: 4px 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- 사이드바 -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1>VideoAutoMaker v3</h1>
+      <div class="version">Hybrid AI Video Pipeline</div>
+    </div>
+    <nav>
+      <div class="nav-section">개요</div>
+      <a href="#intro">소개</a>
+      <a href="#pipeline">전체 파이프라인</a>
+
+      <div class="nav-section">시작하기</div>
+      <a href="#requirements">사전 요구사항</a>
+      <a href="#setup">API 키 설정</a>
+      <a href="#howto">사용 방법</a>
+
+      <div class="nav-section">선택 옵션</div>
+      <a href="#tts">TTS 엔진 선택</a>
+      <a href="#writersroom">Writers' Room</a>
+
+      <div class="nav-section">검수</div>
+      <a href="#gates">GATE 가이드</a>
+
+      <div class="nav-section">Claude Design</div>
+      <a href="#design">claude.ai/design 절차</a>
+      <a href="#media">미디어 에셋 수집</a>
+
+      <div class="nav-section">도움말</div>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="#troubleshoot">문제 해결</a>
+    </nav>
+  </aside>
+
+  <!-- 메인 -->
+  <main class="main">
+
+    <!-- 히어로 -->
+    <div class="hero">
+      <h1>VideoAutoMaker <span>v3</span></h1>
+      <div class="subtitle">한국어 스크립트 하나로 — CLOVA TTS · claude.ai/design · Pixabay · Gemini를 연결하는 하이브리드 영상 제작 파이프라인</div>
+      <div class="badges">
+        <span class="badge">GPU 불필요</span>
+        <span class="badge">CLOVA / ElevenLabs TTS</span>
+        <span class="badge">Pixabay + Gemini</span>
+        <span class="badge">claude.ai/design 연동</span>
+        <span class="badge">6단계 GATE</span>
+      </div>
+    </div>
+
+    <!-- 1. 소개 -->
+    <section id="intro">
+      <h2>1. 소개</h2>
+      <p>VideoAutoMaker v3는 <strong>로컬 AI 자동화</strong>와 <strong>claude.ai/design 웹 영상 생성</strong>을 결합한 하이브리드 파이프라인입니다. GPU 클러스터 없이도 전문적인 영상 제작이 가능하며, 사용자가 핵심 의사결정(대본 승인, BGM 선택, 미디어 검수)에 집중할 수 있도록 설계되었습니다.</p>
+
+      <h3>v2 / v4와의 차이</h3>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>항목</th><th>v2 (Agile Studio)</th><th>v3 (Hybrid)</th><th>v4 (Full Auto)</th>
+          </tr>
+          <tr><td>음성 생성</td><td>ElevenLabs TTS</td><td><strong>CLOVA (기본) / ElevenLabs</strong></td><td>ElevenLabs TTS</td></tr>
+          <tr><td>영상 생성</td><td>Wan 2.2 (로컬 GPU)</td><td><strong>claude.ai/design (웹)</strong></td><td>Wan 2.2 (로컬 GPU)</td></tr>
+          <tr><td>미디어 보조</td><td>없음</td><td><strong>Pixabay + Gemini API</strong></td><td>없음</td></tr>
+          <tr><td>GPU 인프라</td><td>4-GPU FSDP 필요</td><td><strong>불필요</strong></td><td>4-GPU FSDP 필요</td></tr>
+          <tr><td>Writers' Room</td><td>삼각 토론 (항상 ON)</td><td><strong>선택적</strong></td><td>없음</td></tr>
+          <tr><td>BGM 수집</td><td>Freesound 다수</td><td><strong>3타입 × 5개 = 15개</strong></td><td>Freesound</td></tr>
+          <tr><td>파이프라인 성격</td><td>완전 자동화</td><td><strong>하이브리드</strong></td><td>완전 자동화</td></tr>
+        </table>
+      </div>
+
+      <div class="note">
+        <strong>v3의 핵심 원칙:</strong> 반복 가능한 로컬 처리(TTS, 미디어 수집)는 자동화하고, 창의적 판단(영상 레이아웃 설계, 최종 미디어 선택)은 claude.ai/design과 사용자에게 맡깁니다.
+      </div>
+    </section>
+
+    <!-- 2. 파이프라인 -->
+    <section id="pipeline">
+      <h2>2. 전체 파이프라인 흐름</h2>
+      <p>Phase 0부터 G까지, 총 8개 Phase와 6개 GATE로 구성됩니다.</p>
+
+      <div class="pipeline">
+
+        <div class="pipeline-phase">
+          <div class="ph-label">Phase 0</div>
+          <div class="ph-title">옵션 선택</div>
+          <div class="ph-desc">TTS 엔진 (CLOVA / ElevenLabs) + Writers' Room (ON / OFF) 선택 → flags.json 초기화</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-phase">
+          <div class="ph-label">Phase A</div>
+          <div class="ph-title">스크립트 분석 · 대본 · 장면 계획</div>
+          <div class="ph-desc">script-analyzer-v3 (또는 Writers' Room 3인 팀) → narration_script.md + scene_plan.md + project_brief.md</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-gate">
+          <div class="gate-dot"></div>
+          <div class="gate-text">GATE 1 — 대본·장면 계획 승인</div>
+          <div class="gate-sub">gate_1_checklist.md 검토</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-phase">
+          <div class="ph-label">Phase B (병렬)</div>
+          <div class="ph-title">음성 생성 + BGM/SFX 수집</div>
+          <div class="ph-desc">clova-narrator-v3 (TTS) · sound-director-v3 (BGM 15개 + SFX 5개) 동시 실행</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-gate">
+          <div class="gate-dot"></div>
+          <div class="gate-text">GATE 2 — 음성·BGM/SFX 검토 및 선택</div>
+          <div class="gate-sub">gate_2_checklist.md 검토</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-phase">
+          <div class="ph-label">Phase C (사용자 직접)</div>
+          <div class="ph-title">claude.ai/design 업로드</div>
+          <div class="ph-desc">upload_guide.md 참고 → 5개 파일 업로드 → Claude Design AI가 prompt.md 생성</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-gate">
+          <div class="gate-dot"></div>
+          <div class="gate-text">GATE 3 — Claude Design 완료 확인</div>
+          <div class="gate-sub">prompt.md 저장 후 알림</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-phase">
+          <div class="ph-label">Phase D (단계별)</div>
+          <div class="ph-title">미디어 에셋 수집·생성</div>
+          <div class="ph-desc">D1: Pixabay 검색 → GATE 4a → D2: Gemini 이미지 → GATE 4b → D3: Gemini 영상 → GATE 4c</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-phase">
+          <div class="ph-label">Phase E (사용자 직접)</div>
+          <div class="ph-title">claude.ai/design 미디어 통합</div>
+          <div class="ph-desc">확정 에셋을 media/ 폴더에 배치 → claude.ai/design에 업로드 → 미리보기·검수</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-phase">
+          <div class="ph-label">Phase F (사용자 직접)</div>
+          <div class="ph-title">최종 완성</div>
+          <div class="ph-desc">final_guide.md 참고 → CapCut BGM 편집 → 완성</div>
+        </div>
+        <div class="pipeline-connector">↓</div>
+
+        <div class="pipeline-phase">
+          <div class="ph-label">Phase G</div>
+          <div class="ph-title">완료 보고</div>
+          <div class="ph-desc">오케스트레이터: 산출물 목록 + 생성 통계 보고</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. 사전 요구사항 -->
+    <section id="requirements">
+      <h2>3. 시작하기 — 사전 요구사항</h2>
+
+      <h3>소프트웨어</h3>
+      <ul>
+        <li><strong>Python 3.8+</strong> — TTS 스크립트 실행</li>
+        <li><strong>FFmpeg</strong> — 오디오 포맷 변환 (TTS fallback)</li>
+        <li><strong>Claude Code</strong> — 파이프라인 실행 환경</li>
+        <li><strong>claude.ai 계정</strong> — Phase C/E에서 claude.ai/design 접속</li>
+        <li><strong>CapCut</strong> (선택) — Phase F 최종 BGM 편집</li>
+      </ul>
+
+      <h3>API 키 준비</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>서비스</th><th>용도</th><th>필수 여부</th><th>발급처</th></tr>
+          <tr><td>CLOVA Voice</td><td>한국어 TTS (기본)</td><td>TTS A 선택 시 필수</td><td>네이버 클라우드 플랫폼</td></tr>
+          <tr><td>ElevenLabs</td><td>다국어 TTS (선택)</td><td>TTS B 선택 시 필수</td><td>elevenlabs.io</td></tr>
+          <tr><td>Pixabay</td><td>이미지/영상 검색</td><td>Phase D 필수</td><td>pixabay.com/api</td></tr>
+          <tr><td>Gemini (Google AI)</td><td>이미지/영상 생성</td><td>Phase D 선택</td><td>aistudio.google.com</td></tr>
+          <tr><td>Freesound</td><td>BGM/SFX 수집</td><td>Phase B 필수</td><td>freesound.org/apiv2</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. API 키 설정 -->
+    <section id="setup">
+      <h2>4. API 키 설정 (.env)</h2>
+
+      <p>프로젝트 루트에 <code>.env</code> 파일을 생성하고 아래 형식으로 API 키를 입력합니다.</p>
+
+      <pre><code># 1. .env.example 복사
+cp .env.example .env
+
+# 2. 편집기로 열어 실제 키 입력
+nano .env  # 또는 vi, code 등</code></pre>
+
+      <p><strong>.env 파일 내용:</strong></p>
+      <pre><code># TTS 엔진 — CLOVA (기본) 또는 ElevenLabs (선택)
+CLOVA_API_KEY=your_clova_api_key_here
+CLOVA_API_KEY_ID=your_clova_api_key_id_here
+CLOVA_API_HOST=clovavoice.apigw.ntruss.com
+CLOVA_VOICE_ID=nara
+
+ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
+ELEVENLABS_VOICE_ID=your_voice_id_here
+
+# Pixabay (이미지/영상 검색)
+PIXABAY_API_KEY=your_pixabay_api_key_here
+
+# Gemini (이미지/영상 생성)
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# Freesound (BGM/SFX)
+FREESOUND_API_KEY=your_freesound_api_key_here</code></pre>
+
+      <div class="note">
+        <strong>보안 주의:</strong> <code>.env</code> 파일은 절대 Git에 커밋하지 마세요. <code>.gitignore</code>에 <code>.env</code>가 포함되어 있는지 확인하세요. <code>.env.example</code>만 공유합니다.
+      </div>
+    </section>
+
+    <!-- 5. 사용 방법 -->
+    <section id="howto">
+      <h2>5. 사용 방법</h2>
+
+      <h3>스크립트 준비</h3>
+      <p>제작할 영상의 한국어 스크립트를 아래 위치에 저장합니다:</p>
+      <pre><code>_workspace/00_input/script.md</code></pre>
+      <p>예시 스크립트를 참고하세요: <code>templates/user_input/script/example_script.md</code></p>
+
+      <h3>실행 트리거</h3>
+      <p>Claude Code 채팅창에 다음 중 하나를 입력합니다:</p>
+      <pre><code>VideoAutoMaker3 실행
+v3로 만들어줘
+클로드 디자인으로 만들어줘
+CLOVA로 만들어줘</code></pre>
+
+      <h3>부분 재실행</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>입력</th><th>재실행 범위</th></tr>
+          <tr><td><code>대본 다시</code></td><td>Phase A 재실행 (이후 전체 초기화)</td></tr>
+          <tr><td><code>TTS 다시</code></td><td>Phase B1 재실행 (WAV 파일만)</td></tr>
+          <tr><td><code>BGM 다시</code></td><td>Phase B2 재실행 (BGM/SFX 재수집)</td></tr>
+          <tr><td><code>이미지 다시</code></td><td>Phase D2 재실행 (Gemini 이미지만)</td></tr>
+          <tr><td><code>영상 다시</code></td><td>Phase D3 재실행 (Gemini 영상만)</td></tr>
+          <tr><td><code>Pixabay 다시</code></td><td>Phase D1 재실행 (Pixabay 전체)</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. TTS 엔진 선택 -->
+    <section id="tts">
+      <h2>6. 옵션 선택 — TTS 엔진</h2>
+      <p>파이프라인 시작 시 오케스트레이터가 TTS 엔진을 질문합니다.</p>
+
+      <div class="option-cards">
+        <div class="option-card recommended">
+          <div class="oc-label">옵션 A <span class="rec-badge">기본</span></div>
+          <h4>CLOVA Voice API</h4>
+          <p>네이버 클라우드 기반 한국어 TTS. 자연스러운 한국어 발음. 최대 10 TPS 자동 준수. <code>CLOVA_API_KEY</code>, <code>CLOVA_VOICE_ID</code> 필요.</p>
+        </div>
+        <div class="option-card">
+          <div class="oc-label">옵션 B</div>
+          <h4>ElevenLabs TTS</h4>
+          <p>다국어 지원, 감정 표현 풍부. character-level 타임스탬프 사이드카 제공 (자막 활용 가능). <code>ELEVENLABS_API_KEY</code>, <code>ELEVENLABS_VOICE_ID</code> 필요.</p>
+        </div>
+      </div>
+
+      <h3>CLOVA 주요 화자</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Voice ID</th><th>성별</th><th>특징</th></tr>
+          <tr><td><code>nara</code></td><td>여</td><td>표준 내레이션 (기본값)</td></tr>
+          <tr><td><code>nminsang</code></td><td>남</td><td>안정적 남성 내레이션</td></tr>
+          <tr><td><code>njiyeon</code></td><td>여</td><td>자연스러운 여성 음성</td></tr>
+          <tr><td><code>nara_call</code></td><td>여</td><td>콜센터 스타일</td></tr>
+        </table>
+      </div>
+      <p>화자 변경: <code>.env</code>의 <code>CLOVA_VOICE_ID</code> 값을 수정하면 됩니다.</p>
+    </section>
+
+    <!-- 7. Writers' Room -->
+    <section id="writersroom">
+      <h2>7. 옵션 선택 — Writers' Room</h2>
+      <p>스크립트 분석·대본 작성 방식을 선택합니다.</p>
+
+      <div class="option-cards">
+        <div class="option-card recommended">
+          <div class="oc-label">OFF <span class="rec-badge">기본</span></div>
+          <h4>단일 에이전트 모드</h4>
+          <p><code>script-analyzer-v3</code> 한 명이 스크립트 분석 → 나레이션 대본 → 장면 계획 → project_brief 전 과정을 통합 처리. 빠르고 일관성 있음. 단순한 주제에 적합.</p>
+        </div>
+        <div class="option-card">
+          <div class="oc-label">ON</div>
+          <h4>삼각 토론 모드</h4>
+          <p>content-strategist → scriptwriter → scene-planner 세 에이전트가 순차 협업. 복잡한 주제, 높은 품질 목표 시 선택. 처리 시간이 더 소요됨.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        선택 결과는 <code>_workspace/flags.json</code>의 <code>has_writers_room: true | false</code>에 기록됩니다. 실행 중에는 변경할 수 없으므로 시작 전에 결정하세요.
+      </div>
+    </section>
+
+    <!-- 8. GATE 가이드 -->
+    <section id="gates">
+      <h2>8. GATE 가이드</h2>
+      <p>각 GATE는 파이프라인의 전환점입니다. 사용자가 직접 파일을 검토하고 응답해야 다음 Phase로 진행됩니다.</p>
+
+      <div class="gate">
+        <div class="gate-title">GATE 1 — 대본·장면 계획 승인</div>
+        <p><strong>파일:</strong> <code>_workspace/gates/gate_1_checklist.md</code></p>
+        <p><strong>확인 항목:</strong></p>
+        <ul>
+          <li>나레이션 흐름이 자연스러운가?</li>
+          <li>장면 분할이 적절한가?</li>
+          <li>핵심 메시지가 잘 전달되는가?</li>
+          <li>Scene 001 훅이 시청자를 끌어당기는가?</li>
+        </ul>
+        <p><strong>응답 방법:</strong> 체크리스트 파일의 <code>## 수정 요청</code>에 수정 사항을 작성하거나 "없음"으로 입력 → 채팅에서 오케스트레이터에게 승인 알림</p>
+      </div>
+
+      <div class="gate">
+        <div class="gate-title">GATE 2 — 음성·BGM/SFX 검토 및 선택</div>
+        <p><strong>파일:</strong> <code>_workspace/gates/gate_2_checklist.md</code></p>
+        <p><strong>확인 항목:</strong></p>
+        <ul>
+          <li>각 장면 WAV 파일 청취 — <code>mpv _workspace/03_audio/scene_*.wav</code></li>
+          <li>BGM typeA/B/C 각 5개 후보 청취 후 타입별 1개 선택</li>
+          <li>SFX 5개 중 포함할 항목 선택 (없음 가능)</li>
+          <li>BGM 볼륨 조정 여부 결정 (기본 0.15)</li>
+        </ul>
+        <p><strong>응답 방법:</strong> 채팅에 "typeA: 3번, typeB: 없음, typeC: 2번, BGM볼륨: 기본, SFX: sfx_01 포함" 형식으로 입력</p>
+      </div>
+
+      <div class="gate">
+        <div class="gate-title">GATE 3 — Claude Design 작업 완료 확인</div>
+        <p><strong>사용자 수행:</strong> claude.ai/design에서 prompt.md 생성 완료 후 <code>_workspace/04_assets/prompt.md</code>에 저장</p>
+        <p><strong>응답 방법:</strong> "prompt.md 저장 완료" 또는 "Phase D 시작" 입력</p>
+      </div>
+
+      <div class="gate">
+        <div class="gate-title">GATE 4a — Pixabay 수집물 검토</div>
+        <p><strong>파일:</strong> <code>_workspace/gates/gate_4a_checklist.md</code></p>
+        <p><strong>각 에셋에 대해:</strong> <code>적합</code> / <code>부적합</code> / <code>Gemini생성요청</code> 중 하나 선택</p>
+        <ul>
+          <li><strong>적합</strong>: Pixabay 파일을 최종 에셋으로 사용</li>
+          <li><strong>부적합</strong>: 해당 파일 제외 (재검색 없음)</li>
+          <li><strong>Gemini생성요청</strong>: Gemini API로 생성 (D2/D3 단계)</li>
+        </ul>
+      </div>
+
+      <div class="gate">
+        <div class="gate-title">GATE 4b — Gemini 이미지 생성 결과 검토</div>
+        <p><strong>파일:</strong> <code>_workspace/gates/gate_4b_checklist.md</code></p>
+        <p>생성된 이미지 파일을 확인하고 <code>적합</code> / <code>재생성요청</code> 판정</p>
+      </div>
+
+      <div class="gate">
+        <div class="gate-title">GATE 4c — Gemini 영상 생성 결과 검토</div>
+        <p><strong>파일:</strong> <code>_workspace/gates/gate_4c_checklist.md</code></p>
+        <p>생성된 영상 파일을 확인하고 <code>적합</code> / <code>재생성요청</code> 판정. 영상 생성은 2~5분 소요될 수 있습니다.</p>
+      </div>
+    </section>
+
+    <!-- 9. Claude Design 절차 -->
+    <section id="design">
+      <h2>9. claude.ai/design 사용 절차 (Phase C)</h2>
+      <p>Phase C는 사용자가 직접 <a href="https://claude.ai/design" target="_blank">claude.ai/design</a>에 접속하여 수행합니다. 오케스트레이터가 생성하는 <code>upload_guide.md</code>에 상세한 경로가 기재됩니다.</p>
+
+      <h3>업로드 파일 목록 (필수)</h3>
+      <pre><code>_workspace/02_script/narration_script.md       ← 나레이션 대본
+_workspace/01_scenes/scene_plan.md              ← 장면 계획
+_workspace/guides/claude_design_reference/claude_design_guide.md
+_workspace/guides/claude_design_reference/prompt_output_format.md
+_workspace/guides/claude_design_reference/project_brief.md</code></pre>
+
+      <h3>선택 파일</h3>
+      <pre><code>_workspace/03_audio/scene_*.wav   ← 음성 파일 (분위기 참고용)</code></pre>
+
+      <h3>수행 순서</h3>
+      <ol>
+        <li><a href="https://claude.ai/design" target="_blank">claude.ai/design</a> 접속 → 새 프로젝트 생성</li>
+        <li>위 필수 파일 5개 업로드</li>
+        <li>Claude Design AI에게 다음을 요청:
+          <pre><code>"업로드한 파일을 참고하여 영상을 설계하고 prompt.md를 생성해주세요. 출력 형식은 prompt_output_format.md를 따라주세요."</code></pre>
+        </li>
+        <li>Claude Design AI 산출물:
+          <ul>
+            <li><strong>Remotion JSON 스크립트</strong> (자동 생성, claude.ai/design이 영상 렌더링에 사용)</li>
+            <li><strong>prompt.md</strong> (다운로드 → <code>_workspace/04_assets/prompt.md</code>로 저장)</li>
+          </ul>
+        </li>
+        <li>채팅에서 오케스트레이터에게 "GATE 3 완료" 알림</li>
+      </ol>
+
+      <h3>Claude Design이 생성하는 영상 구조</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Scene Type</th><th>역할</th><th>미디어 슬롯</th></tr>
+          <tr><td><code>opening</code></td><td>영상 첫인상, 주제 선언</td><td>side·right 또는 bg·veil</td></tr>
+          <tr><td><code>question</code></td><td>청중에게 던지는 화두</td><td>bg·veil light/dark</td></tr>
+          <tr><td><code>stats</code></td><td>숫자·데이터 강조</td><td>bg·veil</td></tr>
+          <tr><td><code>transition</code></td><td>챕터 전환</td><td>strip·top</td></tr>
+          <tr><td><code>closing</code></td><td>마무리, 브랜드 각인</td><td>bg·veil 또는 side</td></tr>
+        </table>
+      </div>
+
+      <div class="note">
+        <strong>Remotion 로컬 렌더링 (선택):</strong> Phase E에서 claude.ai/design이 제공하는 Remotion 프로젝트를 로컬에서 렌더링할 수 있습니다.
+        <pre><code>cd remotion_project/
+npm install
+npm run dev                                        # 미리보기
+npm run render:script scripts/script.json out/final.mp4   # 최종 렌더링</code></pre>
+      </div>
+    </section>
+
+    <!-- 10. 미디어 에셋 -->
+    <section id="media">
+      <h2>10. 미디어 에셋 수집 (Phase D)</h2>
+      <p>Phase D는 <code>media-asset-director-v3</code> 에이전트가 <code>prompt.md</code>를 파싱하여 자동으로 수행합니다.</p>
+
+      <h3>D1: Pixabay 검색 전략</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>슬롯 타입</th><th>영상 검색</th><th>이미지 검색</th><th>이유</th></tr>
+          <tr><td><code>VIDEO</code></td><td>count=3 (우선)</td><td>count=2 (병행)</td><td>영상 없을 경우 이미지로 대체 가능</td></tr>
+          <tr><td><code>STILL</code></td><td>count=2 (병행)</td><td>count=3 (우선)</td><td>영상이 있으면 더 풍부한 선택지 제공</td></tr>
+        </table>
+      </div>
+      <p>검색 쿼리는 <code>prompt.md</code>의 각 에셋 영문 프롬프트 첫 10단어를 자동으로 추출하여 사용합니다.</p>
+
+      <h3>D2: Gemini 이미지 생성</h3>
+      <p>GATE 4a에서 "Gemini생성요청"으로 판정된 STILL 슬롯에 대해 <strong>Gemini 2.0 Flash</strong>로 이미지를 생성합니다. 동기 응답, base64 PNG 형식.</p>
+
+      <h3>D3: Gemini 영상 생성</h3>
+      <p>GATE 4a에서 "Gemini생성요청"으로 판정된 VIDEO 슬롯에 대해 <strong>Veo 2</strong>로 영상을 생성합니다. 비동기 처리 (2~5분), 최대 10분 대기.</p>
+
+      <h3>미디어 파일명 규칙</h3>
+      <pre><code># Pixabay
+MD-001_img_1.jpg   ← 이미지
+MD-001_vid_1.mp4   ← 영상
+
+# Gemini 생성
+MD-001_gemini_img_1.jpg   ← 생성 이미지
+MD-001_gemini_vid_1.mp4   ← 생성 영상
+
+# Phase E 최종 배치 규칙 (claude.ai/design 업로드용)
+MD-001.mp4   ← prompt.md의 Code와 1:1 매핑
+MD-002.png</code></pre>
+    </section>
+
+    <!-- 11. FAQ -->
+    <section id="faq">
+      <h2>11. 자주 묻는 질문 (FAQ)</h2>
+
+      <div class="faq-item">
+        <div class="faq-q">Q. GPU가 없어도 v3를 사용할 수 있나요?</div>
+        <div class="faq-a">네. v3는 로컬 GPU를 사용하지 않습니다. 영상 생성은 claude.ai/design 웹에서 처리하고, TTS는 CLOVA/ElevenLabs API를 호출합니다. 일반 노트북에서도 정상 동작합니다.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q. CLOVA API 10 TPS 제한이란 무엇인가요?</div>
+        <div class="faq-a">CLOVA Voice API는 초당 최대 10건의 요청만 허용합니다. v3 파이프라인은 요청 간 100ms 대기, 10개씩 배치 처리, 배치 사이 1초 대기를 자동으로 적용하므로 별도 설정이 필요 없습니다. 429 에러 발생 시 200ms 대기 후 자동 재시도합니다.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q. claude.ai/design에서 prompt.md를 받지 못했어요.</div>
+        <div class="faq-a">Claude Design AI에게 명시적으로 "prompt_output_format.md 형식에 맞게 prompt.md를 작성해주세요"라고 요청하세요. 영상 미리보기와 별도로 prompt.md를 텍스트로 출력한 후 다운로드하거나 복사하여 저장합니다.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q. Pixabay 검색 결과가 0건일 때는?</div>
+        <div class="faq-a">에이전트가 자동으로 검색어를 단순화하여 1회 재시도합니다. 재시도도 0건이면 해당 슬롯은 GATE 4a에서 "결과없음"으로 표시되며, 사용자가 Gemini 생성 여부를 결정합니다.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q. Gemini 영상 생성이 너무 오래 걸려요.</div>
+        <div class="faq-a">Veo 2 영상 생성은 통상 2~5분, 최대 10분이 소요됩니다. 에이전트가 10초 간격으로 상태를 확인합니다. 10분 이상 걸리면 타임아웃 에러가 발생하며, 이 경우 "영상 다시" 명령으로 재시도할 수 있습니다.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q. Writers' Room을 실행 중에 ON으로 바꿀 수 있나요?</div>
+        <div class="faq-a">아니요. Writers' Room 설정은 Phase 0에서 결정되며 flags.json에 기록됩니다. 변경하려면 "대본 다시" 명령으로 Phase A를 재시작해야 합니다.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q. 기존 _workspace 데이터를 보존하면서 새로 시작할 수 있나요?</div>
+        <div class="faq-a">"다시 실행" 명령을 사용하면 오케스트레이터가 기존 _workspace/를 백업(타임스탬프 접미사)한 후 새로 시작합니다.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q. v2와 v3를 동시에 사용할 수 있나요?</div>
+        <div class="faq-a">네. v2와 v3는 다른 트리거를 사용하며 충돌하지 않습니다. v2: "v2로 만들어줘", v3: "v3로 만들어줘". _workspace/ 디렉토리는 각각의 실행마다 독립적으로 관리됩니다.</div>
+      </div>
+    </section>
+
+    <!-- 12. 문제 해결 -->
+    <section id="troubleshoot">
+      <h2>12. 문제 해결</h2>
+
+      <h3>API 관련</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>오류</th><th>원인</th><th>해결 방법</th></tr>
+          <tr>
+            <td><code>ERR CLOVA_API_KEY 환경변수가 설정되지 않았습니다</code></td>
+            <td>.env 파일 없음 또는 키 미설정</td>
+            <td><code>.env.example</code>을 복사하여 <code>.env</code> 생성 후 실제 키 입력</td>
+          </tr>
+          <tr>
+            <td>CLOVA API 429 오류</td>
+            <td>TPS 초과 (10 TPS 한도)</td>
+            <td>자동 재시도됨. 반복 시 <code>clova_circuit: "open"</code> 상태로 중단됨 → 잠시 후 재시도</td>
+          </tr>
+          <tr>
+            <td><code>ERR GEMINI_API_KEY not set</code></td>
+            <td>GEMINI_API_KEY 없음</td>
+            <td>.env에 <code>GEMINI_API_KEY</code> 추가</td>
+          </tr>
+          <tr>
+            <td>Pixabay 결과 0건</td>
+            <td>검색어가 너무 구체적이거나 드문 경우</td>
+            <td>에이전트가 자동 재시도. 실패 시 GATE 4a에서 Gemini 생성 선택</td>
+          </tr>
+          <tr>
+            <td>Gemini 영상 타임아웃</td>
+            <td>Veo 2 생성 10분 초과</td>
+            <td>"영상 다시" 명령으로 해당 슬롯만 재생성</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>파이프라인 관련</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>상황</th><th>해결 방법</th></tr>
+          <tr>
+            <td>prompt.md가 <code>_workspace/04_assets/</code>에 없음</td>
+            <td>Phase C (claude.ai/design) 완료 후 해당 경로에 파일 저장 → GATE 3 알림</td>
+          </tr>
+          <tr>
+            <td>narration_manifest.json이 생성되지 않음</td>
+            <td>CLOVA API 키 확인. 에이전트 로그에서 오류 메시지 확인</td>
+          </tr>
+          <tr>
+            <td>BGM 파일이 다운로드되지 않음</td>
+            <td><code>FREESOUND_API_KEY</code> 확인. Freesound API 상태 확인</td>
+          </tr>
+          <tr>
+            <td>ffmpeg 변환 실패</td>
+            <td>FFmpeg 설치 확인: <code>ffmpeg -version</code></td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>디버그 명령어</h3>
+      <pre><code># 환경변수 확인
+cat .env | grep -v '^#' | grep -v '^$'
+
+# FFmpeg 설치 확인
+ffmpeg -version
+
+# Python 버전 확인
+python3 --version
+
+# CLOVA TTS 단일 테스트
+python3 skills/clova-tts/scripts/tts.py \
+  --text "테스트입니다." \
+  --output /tmp/test.wav \
+  --voice nara
+
+# Pixabay 검색 테스트
+python3 skills/pixabay-v3/scripts/search.py \
+  --query "laboratory science" \
+  --type image \
+  --output_dir /tmp/test_px \
+  --count 1</code></pre>
+
+      <div class="note">
+        <strong>도움이 필요하다면:</strong> 오케스트레이터에게 "로그 확인해줘" 또는 "오류 내용: [오류 메시지]" 형식으로 질문하면 진단을 도와줍니다.
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // 현재 스크롤 위치에 따라 사이드바 링크 활성화
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.sidebar nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.style.fontWeight = link.getAttribute('href') === '#' + entry.target.id ? '700' : '';
+          link.style.color = link.getAttribute('href') === '#' + entry.target.id ? 'var(--accent)' : '';
+          link.style.borderLeftColor = link.getAttribute('href') === '#' + entry.target.id ? 'var(--accent)' : 'transparent';
+        });
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+
+  sections.forEach(section => observer.observe(section));
+</script>
+</body>
+</html>
